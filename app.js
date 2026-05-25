@@ -85,6 +85,163 @@ async function loadTrechoData() {
   }
 }
 
+// --- External data integration (Overpass + Open-Meteo) ---
+async function fetchWithTimeout(resource, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(resource, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+const REGION = {
+  // bbox roughly around the monitored corridor
+  bbox: { south: -23.86, west: -47.18, north: -23.34, east: -46.45 },
+};
+
+async function fetchRoadPoints() {
+  // Overpass QL: fetch ways for main highways in bbox and return node coordinates
+  const query = `
+    [out:json][timeout:25];
+    (
+      way["highway"~"motorway|trunk|primary"](${REGION.bbox.south},${REGION.bbox.west},${REGION.bbox.north},${REGION.bbox.east});
+    );
+    out geom tags;
+  `;
+
+  const url = "https://overpass.kumi.systems/api/interpreter";
+  try {
+    const res = await fetchWithTimeout(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams({ data: query }),
+    }, 12000);
+
+    if (!res.ok) throw new Error(`Overpass HTTP ${res.status}`);
+    const data = await res.json();
+
+    const collected = [];
+    const seen = new Set();
+
+    for (const element of data.elements ?? []) {
+      if (element.type !== 'way' || !Array.isArray(element.geometry)) continue;
+      const roadLabel = [element.tags?.ref, element.tags?.name].filter(Boolean).join(' | ') || 'Trecho rodoviário';
+      for (const node of element.geometry) {
+        const key = `${node.lat.toFixed(6)}:${node.lon.toFixed(6)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        collected.push({ id: key, name: roadLabel, lat: node.lat, lon: node.lon });
+        if (collected.length >= 10) return collected;
+      }
+    }
+
+    return collected;
+  } catch (err) {
+    console.warn('fetchRoadPoints failed', err);
+    throw err;
+  }
+}
+
+async function fetchWeather(point) {
+  try {
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    // request current weather and hourly relative humidity/precipitation to approximate current values
+    url.searchParams.set('latitude', String(point.lat));
+    url.searchParams.set('longitude', String(point.lon));
+    url.searchParams.set('current_weather', 'true');
+    url.searchParams.set('hourly', 'relativehumidity_2m,precipitation');
+    url.searchParams.set('timezone', 'auto');
+
+    const res = await fetchWithTimeout(url.toString(), {}, 9000);
+    if (!res.ok) throw new Error(`Open-Meteo HTTP ${res.status}`);
+    const data = await res.json();
+
+    const current = data.current_weather ?? null;
+    // try to extract hourly values at current time as fallback
+    let humidity = null;
+    let precipitation = 0;
+    if (data.hourly && Array.isArray(data.hourly.time)) {
+      const t = current?.time ?? data.hourly.time?.[data.hourly.time.length - 1];
+      const idx = data.hourly.time.indexOf(t);
+      if (idx >= 0) {
+        humidity = Number(data.hourly.relativehumidity_2m?.[idx] ?? NaN);
+        precipitation = Number(data.hourly.precipitation?.[idx] ?? 0);
+      }
+    }
+
+    const temperature = current ? Number(current.temperature) : NaN;
+    const windKmh = current ? Number(current.windspeed) * 3.6 : NaN; // convert m/s to km/h if necessary
+
+    return {
+      temperature: Number.isFinite(temperature) ? temperature : null,
+      humidity: Number.isFinite(humidity) ? humidity : null,
+      windKmh: Number.isFinite(windKmh) ? windKmh : null,
+      rainMm: Number.isFinite(precipitation) ? precipitation : 0,
+      weatherText: current?.weathercode ? String(current.weathercode) : 'Atual',
+    };
+  } catch (err) {
+    console.warn('fetchWeather failed', err);
+    return { temperature: null, humidity: null, windKmh: null, rainMm: 0, weatherText: 'Indisponível' };
+  }
+}
+
+async function enrichPoints(points) {
+  return Promise.all(points.map(async (p, idx) => {
+    const weather = await fetchWeather(p).catch(() => ({ temperature: null, humidity: null, windKmh: null, rainMm: 0, weatherText: 'Indisponível' }));
+    return {
+      id: p.id ?? `p${idx}`,
+      name: p.name ?? `Ponto ${idx + 1}`,
+      lat: Number(p.lat),
+      lon: Number(p.lon),
+      temperature: weather.temperature ?? null,
+      humidity: weather.humidity ?? null,
+      windKmh: weather.windKmh ?? null,
+      rainMm: weather.rainMm ?? 0,
+      vegetationIndex: p.vegetationIndex ?? 'n/d',
+      risk: p.risk ?? 'MÉDIO',
+    };
+  }));
+}
+
+// Modify bootstrap to attempt Overpass + Open-Meteo first, then fallback to trecho.json
+async function bootstrap() {
+  try {
+    // try external sources
+    let roadPoints = [];
+    try {
+      roadPoints = await fetchRoadPoints();
+    } catch (err) {
+      roadPoints = [];
+    }
+
+    if (roadPoints && roadPoints.length >= 10) {
+      const sample = roadPoints.slice(0, 10);
+      const enriched = await enrichPoints(sample);
+      createMap(enriched);
+      renderDashboard({ road: 'Corredor detectado (OSM)', updatedAt: new Date().toISOString(), points: enriched });
+      elements.sourcePill.textContent = 'OpenStreetMap + Open-Meteo';
+      return;
+    }
+
+    // fallback to trecho.json
+    const local = await loadTrechoData();
+    createMap(local.points);
+    renderDashboard(local);
+    elements.sourcePill.textContent = 'trecho.json (fallback)';
+  } catch (err) {
+    console.error('bootstrap fatal', err);
+    const local = await loadTrechoData();
+    createMap(local.points);
+    renderDashboard(local);
+    elements.sourcePill.textContent = 'trecho.json (fallback)';
+  }
+}
+
+// start
+bootstrap().catch((e) => console.error(e));
+
 function riskLabel(risk) {
   return { BAIXO: "Baixo", MÉDIO: "Médio", ALTO: "Alto", CRÍTICO: "Crítico" }[risk] ?? risk;
 }
@@ -125,10 +282,14 @@ function renderCard(point) {
   fragment.querySelector(".point-name").textContent = point.name;
   fragment.querySelector(".point-road").textContent = `${point.vegetationIndex} | ${riskLabel(point.risk)} risco`;
   fragment.querySelector(".point-coords").textContent = `Latitude ${point.lat.toFixed(3)} | Longitude ${point.lon.toFixed(3)}`;
-  fragment.querySelector(".weather-temp").textContent = `${formatNumber(point.temperature)} °C`;
-  fragment.querySelector(".weather-humidity").textContent = `${Math.round(point.humidity)}%`;
-  fragment.querySelector(".weather-wind").textContent = `${formatNumber(point.windKmh)} km/h`;
-  fragment.querySelector(".weather-rain").textContent = `${formatNumber(point.rainMm)} mm`;
+  const tempText = Number.isFinite(point.temperature) ? `${formatNumber(point.temperature)} °C` : 'n/d';
+  const humidityText = Number.isFinite(point.humidity) ? `${Math.round(point.humidity)}%` : 'n/d';
+  const windText = Number.isFinite(point.windKmh) ? `${formatNumber(point.windKmh)} km/h` : 'n/d';
+  const rainText = Number.isFinite(point.rainMm) ? `${formatNumber(point.rainMm)} mm` : 'n/d';
+  fragment.querySelector(".weather-temp").textContent = tempText;
+  fragment.querySelector(".weather-humidity").textContent = humidityText;
+  fragment.querySelector(".weather-wind").textContent = windText;
+  fragment.querySelector(".weather-rain").textContent = rainText;
   fragment.querySelector(".weather-description").textContent = `Vegetação: ${point.vegetationIndex}. Risco operacional: ${riskLabel(point.risk)}.`;
 
   badge.textContent = `${riskLabel(point.risk)} risco`;
@@ -152,8 +313,8 @@ function createMarker(point) {
   marker.bindPopup(`
     <strong>${point.name}</strong><br />
     ${point.vegetationIndex} | ${riskLabel(point.risk)} risco<br />
-    ${formatNumber(point.temperature)} °C | ${Math.round(point.humidity)}% UR<br />
-    ${formatNumber(point.windKmh)} km/h | ${formatNumber(point.rainMm)} mm
+    ${Number.isFinite(point.temperature) ? formatNumber(point.temperature) + ' °C' : 'n/d'} | ${Number.isFinite(point.humidity) ? Math.round(point.humidity) + '% UR' : 'n/d'}<br />
+    ${Number.isFinite(point.windKmh) ? formatNumber(point.windKmh) + ' km/h' : 'n/d'} | ${Number.isFinite(point.rainMm) ? formatNumber(point.rainMm) + ' mm' : 'n/d'}
   `);
 
   return marker;
@@ -173,13 +334,14 @@ function fitMap(points) {
 }
 
 function updateStats(data) {
-  const averageTemperature = data.points.reduce((sum, point) => sum + point.temperature, 0) / data.points.length;
+  const temps = data.points.map(p => Number.isFinite(p.temperature) ? p.temperature : NaN).filter(Number.isFinite);
+  const averageTemperature = temps.length ? temps.reduce((s,v) => s+v,0)/temps.length : NaN;
   const worstPoint = pickWorstPoint(data.points);
 
   elements.pointsCount.textContent = String(data.points.length);
   elements.statusLabel.textContent = worstPoint ? `${riskLabel(worstPoint.risk)} risco` : "Sem dados";
   elements.statusDetail.textContent = worstPoint
-    ? `${worstPoint.name}: ${worstPoint.vegetationIndex}, ${formatNumber(worstPoint.temperature)} °C, ${Math.round(worstPoint.humidity)}% UR.`
+    ? `${worstPoint.name}: ${worstPoint.vegetationIndex}, ${Number.isFinite(worstPoint.temperature) ? formatNumber(worstPoint.temperature) + ' °C' : 'n/d'}, ${Number.isFinite(worstPoint.humidity) ? Math.round(worstPoint.humidity) + '% UR' : 'n/d'}.`
     : "Nenhum ponto disponível para análise.";
   elements.sourcePill.textContent = `trecho.json | ${formatDate(data.updatedAt)}`;
 
@@ -236,14 +398,4 @@ function renderDashboard(data) {
 
   fitMap(data.points);
 }
-
-async function bootstrap() {
-  const data = await loadTrechoData();
-  createMap(data.points);
-  renderDashboard(data);
-}
-
-bootstrap().catch((error) => {
-  console.error(error);
-  elements.pointList.innerHTML = '<div class="error-state">Não foi possível carregar os dados do trecho.</div>';
-});
+// (bootstrap is defined and invoked earlier with external-first strategy)
