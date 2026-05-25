@@ -1,0 +1,126 @@
+{
+  "rodovia": "Rodovia dos Bandeirantes - Trecho Motiva",
+  "ultima_atualizacao": "2026-05-25T14:30:00Z",
+  "pontos_monitoramento": [
+    {
+      "id": 1,
+      "nome": "Trecho KM 45",
+      "latitude": -23.135,
+      "longitude": -46.892,
+      "temperatura": 31,
+      "umidade": 40,
+      "vento_kmh": 18,
+      "chuva_mm": 0,
+      "indice_vegetacao": "SECA",
+      "risco": "MÉDIO"
+    },
+    {
+      "id": 2,
+      "nome": "Trecho KM 52",
+      "latitude": -23.148,
+      "longitude": -46.905,
+      "temperatura": 28,
+      "umidade": 65,
+      "vento_kmh": 12,
+      "chuva_mm": 3,
+      "indice_vegetacao": "NORMAL",
+      "risco": "BAIXO"
+    },
+    {
+      "id": 3,
+      "nome": "Trecho KM 60",
+      "latitude": -23.162,
+      "longitude": -46.918,
+      "temperatura": 33,
+      "umidade": 35,
+      "vento_kmh": 25,
+      "chuva_mm": 0,
+      "indice_vegetacao": "SECA",
+      "risco": "ALTO"
+    },
+    {
+      "id": 4,
+      "nome": "Trecho KM 68",
+      "latitude": -23.177,
+      "longitude": -46.934,
+      "temperatura": 26,
+      "umidade": 72,
+      "vento_kmh": 10,
+      "chuva_mm": 5,
+      "indice_vegetacao": "ÚMIDA",
+      "risco": "BAIXO"
+    },
+    {
+      "id": 5,
+      "nome": "Trecho KM 75",
+      "latitude": -23.193,
+      "longitude": -46.948,
+      "temperatura": 34,
+      "umidade": 30,
+      "vento_kmh": 29,
+      "chuva_mm": 0,
+      "indice_vegetacao": "MUITO SECA",
+      "risco": "CRÍTICO"
+    },
+    {
+      "id": 6,
+      "nome": "Trecho KM 83",
+      "latitude": -23.208,
+      "longitude": -46.961,
+      "temperatura": 27,
+      "umidade": 61,
+      "vento_kmh": 15,
+      "chuva_mm": 1,
+      "indice_vegetacao": "NORMAL",
+      "risco": "BAIXO"
+    },
+    {
+      "id": 7,
+      "nome": "Trecho KM 90",
+      "latitude": -23.223,
+      "longitude": -46.978,
+      "temperatura": 32,
+      "umidade": 38,
+      "vento_kmh": 20,
+      "chuva_mm": 0,
+      "indice_vegetacao": "SECA",
+      "risco": "ALTO"
+    },
+    {
+      "id": 8,
+      "nome": "Trecho KM 98",
+      "latitude": -23.240,
+      "longitude": -46.992,
+      "temperatura": 25,
+      "umidade": 75,
+      "vento_kmh": 8,
+      "chuva_mm": 6,
+      "indice_vegetacao": "ÚMIDA",
+      "risco": "BAIXO"
+    },
+    {
+      "id": 9,
+      "nome": "Trecho KM 105",
+      "latitude": -23.255,
+      "longitude": -47.008,
+      "temperatura": 30,
+      "umidade": 45,
+      "vento_kmh": 17,
+      "chuva_mm": 0,
+      "indice_vegetacao": "NORMAL",
+      "risco": "MÉDIO"
+    },
+    {
+      "id": 10,
+      "nome": "Trecho KM 112",
+      "latitude": -23.271,
+      "longitude": -47.024,
+      "temperatura": 35,
+      "umidade": 28,
+      "vento_kmh": 32,
+      "chuva_mm": 0,
+      "indice_vegetacao": "MUITO SECA",
+      "risco": "CRÍTICO"
+    }
+  ]
+}

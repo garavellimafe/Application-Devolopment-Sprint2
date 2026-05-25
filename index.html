@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Motiva | Monitoramento de Vegetação e Clima</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div class="background-orb background-orb-a"></div>
+    <div class="background-orb background-orb-b"></div>
+
+    <main class="shell">
+      <section class="hero panel">
+        <div>
+          <p class="eyebrow">Sprint 2 | Motiva</p>
+          <h1>Monitoramento remoto de vegetação e clima no trecho Motiva</h1>
+          <p class="lead">
+            Dashboard com 10 pontos do arquivo trecho.json, exibindo temperatura, umidade, vento, chuva, índice de vegetação e risco.
+            A proposta simula um corredor rodoviário da Motiva com foco em leitura operacional.
+          </p>
+        </div>
+
+        <div class="hero-summary">
+          <div class="summary-card">
+            <span>Pontos monitorados</span>
+            <strong id="pointsCount">0</strong>
+            <small>10 pontos no trecho</small>
+          </div>
+          <div class="summary-card">
+            <span>Status climático</span>
+            <strong id="statusLabel">Carregando...</strong>
+            <small id="statusDetail">Lendo trecho.json</small>
+          </div>
+          <div class="summary-card accent">
+            <span>Região de estudo</span>
+            <strong>Trecho Motiva</strong>
+            <small>corredor rodoviário monitorado pelo dashboard</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat panel">
+          <span>Fonte de dados</span>
+          <strong>trecho.json</strong>
+          <p>Coordenadas, temperatura, umidade, vento, chuva e risco do trecho.</p>
+        </article>
+        <article class="stat panel">
+          <span>Leitura ambiental</span>
+          <strong>Índice de vegetação</strong>
+          <p>Classificação visual do estado da vegetação em cada ponto monitorado.</p>
+        </article>
+        <article class="stat panel">
+          <span>Critério de alerta</span>
+          <strong>Risco operacional</strong>
+          <p>Classificação por BAIXO, MÉDIO, ALTO e CRÍTICO para o trecho.</p>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel map-panel">
+          <div class="section-title">
+            <div>
+              <p>Mapa</p>
+              <h2>Pontos geográficos do trecho Motiva</h2>
+            </div>
+            <span class="pill" id="sourcePill">Carregando trecho.json</span>
+          </div>
+          <div id="map"></div>
+        </article>
+
+        <article class="panel list-panel">
+          <div class="section-title compact">
+            <div>
+              <p>Leitura operacional</p>
+              <h2>Condições por ponto do trecho</h2>
+            </div>
+          </div>
+          <div id="pointList" class="point-list"></div>
+        </article>
+      </section>
+    </main>
+
+    <template id="pointCardTemplate">
+      <article class="point-card">
+        <header>
+          <div>
+            <p class="point-name"></p>
+            <span class="point-road"></span>
+          </div>
+          <span class="risk-badge"></span>
+        </header>
+        <div class="point-coords"></div>
+        <div class="weather-grid">
+          <div><span>Temp.</span><strong class="weather-temp"></strong></div>
+          <div><span>Umidade</span><strong class="weather-humidity"></strong></div>
+          <div><span>Vento</span><strong class="weather-wind"></strong></div>
+          <div><span>Chuva</span><strong class="weather-rain"></strong></div>
+        </div>
+        <p class="weather-description"></p>
+      </article>
+    </template>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
