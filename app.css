@@ -385,3 +385,34 @@ body::before {
     flex-direction: column;
   }
 }
+
+.vegetation-summary {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.vegetation-summary > div {
+  padding: 12px;
+  border-radius: 14px;
+  background: #f7f7f7;
+  border: 1px solid var(--cinza-borda);
+}
+
+.vegetation-summary span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.vegetation-summary strong {
+  color: var(--preto-suave);
+  font-size: 0.96rem;
+}
+
+.vegetation-status {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+}

@@ -1,17 +1,24 @@
+const VEGETATION_HEIGHT_RANGES = [
+  { min: 0, max: 1, classification: "Normal", action: "Nenhuma", style: { background: "rgba(34, 197, 94, 0.16)", color: "#166534", border: "rgba(34, 197, 94, 0.45)" } },
+  { min: 1.01, max: 2, classification: "Atenção", action: "Monitorar", style: { background: "rgba(250, 204, 21, 0.2)", color: "#854d0e", border: "rgba(250, 204, 21, 0.55)" } },
+  { min: 2.01, max: 3, classification: "Risco", action: "Programar intervenção", style: { background: "rgba(249, 115, 22, 0.16)", color: "#9a3412", border: "rgba(249, 115, 22, 0.45)" } },
+  { min: 3.01, max: Number.POSITIVE_INFINITY, classification: "Crítico", action: "Intervenção imediata", style: { background: "rgba(239, 68, 68, 0.16)", color: "#991b1b", border: "rgba(239, 68, 68, 0.45)" } },
+];
+
 const TRECHO_FALLBACK = {
   rodovia: "Rodovia dos Bandeirantes - Trecho Motiva",
   ultima_atualizacao: "2026-05-25T14:30:00Z",
   pontos_monitoramento: [
-    { id: 1, nome: "Trecho KM 45", latitude: -23.135, longitude: -46.892, temperatura: 31, umidade: 40, vento_kmh: 18, chuva_mm: 0, indice_vegetacao: "SECA", risco: "MÉDIO" },
-    { id: 2, nome: "Trecho KM 52", latitude: -23.148, longitude: -46.905, temperatura: 28, umidade: 65, vento_kmh: 12, chuva_mm: 3, indice_vegetacao: "NORMAL", risco: "BAIXO" },
-    { id: 3, nome: "Trecho KM 60", latitude: -23.162, longitude: -46.918, temperatura: 33, umidade: 35, vento_kmh: 25, chuva_mm: 0, indice_vegetacao: "SECA", risco: "ALTO" },
-    { id: 4, nome: "Trecho KM 68", latitude: -23.177, longitude: -46.934, temperatura: 26, umidade: 72, vento_kmh: 10, chuva_mm: 5, indice_vegetacao: "ÚMIDA", risco: "BAIXO" },
-    { id: 5, nome: "Trecho KM 75", latitude: -23.193, longitude: -46.948, temperatura: 34, umidade: 30, vento_kmh: 29, chuva_mm: 0, indice_vegetacao: "MUITO SECA", risco: "CRÍTICO" },
-    { id: 6, nome: "Trecho KM 83", latitude: -23.208, longitude: -46.961, temperatura: 27, umidade: 61, vento_kmh: 15, chuva_mm: 1, indice_vegetacao: "NORMAL", risco: "BAIXO" },
-    { id: 7, nome: "Trecho KM 90", latitude: -23.223, longitude: -46.978, temperatura: 32, umidade: 38, vento_kmh: 20, chuva_mm: 0, indice_vegetacao: "SECA", risco: "ALTO" },
-    { id: 8, nome: "Trecho KM 98", latitude: -23.24, longitude: -46.992, temperatura: 25, umidade: 75, vento_kmh: 8, chuva_mm: 6, indice_vegetacao: "ÚMIDA", risco: "BAIXO" },
-    { id: 9, nome: "Trecho KM 105", latitude: -23.255, longitude: -47.008, temperatura: 30, umidade: 45, vento_kmh: 17, chuva_mm: 0, indice_vegetacao: "NORMAL", risco: "MÉDIO" },
-    { id: 10, nome: "Trecho KM 112", latitude: -23.271, longitude: -47.024, temperatura: 35, umidade: 28, vento_kmh: 32, chuva_mm: 0, indice_vegetacao: "MUITO SECA", risco: "CRÍTICO" },
+    { id: 1, nome: "Trecho KM 45", latitude: -23.135, longitude: -46.892, temperatura: 31, umidade: 40, vento_kmh: 18, chuva_mm: 0, altura_vegetacao: 0.5, indice_vegetacao: "SECA", risco: "MÉDIO" },
+    { id: 2, nome: "Trecho KM 52", latitude: -23.148, longitude: -46.905, temperatura: 28, umidade: 65, vento_kmh: 12, chuva_mm: 3, altura_vegetacao: 1.2, indice_vegetacao: "NORMAL", risco: "BAIXO" },
+    { id: 3, nome: "Trecho KM 60", latitude: -23.162, longitude: -46.918, temperatura: 33, umidade: 35, vento_kmh: 25, chuva_mm: 0, altura_vegetacao: 2.1, indice_vegetacao: "SECA", risco: "ALTO" },
+    { id: 4, nome: "Trecho KM 68", latitude: -23.177, longitude: -46.934, temperatura: 26, umidade: 72, vento_kmh: 10, chuva_mm: 5, altura_vegetacao: 0.8, indice_vegetacao: "ÚMIDA", risco: "BAIXO" },
+    { id: 5, nome: "Trecho KM 75", latitude: -23.193, longitude: -46.948, temperatura: 34, umidade: 30, vento_kmh: 29, chuva_mm: 0, altura_vegetacao: 3.8, indice_vegetacao: "MUITO SECA", risco: "CRÍTICO" },
+    { id: 6, nome: "Trecho KM 83", latitude: -23.208, longitude: -46.961, temperatura: 27, umidade: 61, vento_kmh: 15, chuva_mm: 1, altura_vegetacao: 1.7, indice_vegetacao: "NORMAL", risco: "BAIXO" },
+    { id: 7, nome: "Trecho KM 90", latitude: -23.223, longitude: -46.978, temperatura: 32, umidade: 38, vento_kmh: 20, chuva_mm: 0, altura_vegetacao: 2.7, indice_vegetacao: "SECA", risco: "ALTO" },
+    { id: 8, nome: "Trecho KM 98", latitude: -23.24, longitude: -46.992, temperatura: 25, umidade: 75, vento_kmh: 8, chuva_mm: 6, altura_vegetacao: 0.9, indice_vegetacao: "ÚMIDA", risco: "BAIXO" },
+    { id: 9, nome: "Trecho KM 105", latitude: -23.255, longitude: -47.008, temperatura: 30, umidade: 45, vento_kmh: 17, chuva_mm: 0, altura_vegetacao: 1.9, indice_vegetacao: "NORMAL", risco: "MÉDIO" },
+    { id: 10, nome: "Trecho KM 112", latitude: -23.271, longitude: -47.024, temperatura: 35, umidade: 28, vento_kmh: 32, chuva_mm: 0, altura_vegetacao: 4.0, indice_vegetacao: "MUITO SECA", risco: "CRÍTICO" },
   ],
 };
 
@@ -65,10 +72,27 @@ function normalizeTrecho(data) {
       humidity: Number(point.umidade),
       windKmh: Number(point.vento_kmh),
       rainMm: Number(point.chuva_mm),
+      vegetationHeight: Number(point.altura_vegetacao),
       vegetationIndex: point.indice_vegetacao,
       risk: point.risco,
     })),
   };
+}
+
+function classifyVegetationHeight(height) {
+  const normalizedHeight = Number(height);
+
+  if (!Number.isFinite(normalizedHeight)) {
+    return VEGETATION_HEIGHT_RANGES[3];
+  } else if (normalizedHeight <= VEGETATION_HEIGHT_RANGES[0].max) {
+    return VEGETATION_HEIGHT_RANGES[0];
+  } else if (normalizedHeight <= VEGETATION_HEIGHT_RANGES[1].max) {
+    return VEGETATION_HEIGHT_RANGES[1];
+  } else if (normalizedHeight <= VEGETATION_HEIGHT_RANGES[2].max) {
+    return VEGETATION_HEIGHT_RANGES[2];
+  }
+
+  return VEGETATION_HEIGHT_RANGES[3];
 }
 
 async function loadTrechoData() {
@@ -199,6 +223,7 @@ async function enrichPoints(points) {
       humidity: weather.humidity ?? null,
       windKmh: weather.windKmh ?? null,
       rainMm: weather.rainMm ?? 0,
+      vegetationHeight: Number.isFinite(p.vegetationHeight) ? p.vegetationHeight : [0.8, 1.4, 2.3, 3.4][idx % 4],
       vegetationIndex: p.vegetationIndex ?? 'n/d',
       risk: p.risk ?? 'MÉDIO',
     };
@@ -277,11 +302,15 @@ function clearMarkers() {
 function renderCard(point) {
   const fragment = elements.template.content.cloneNode(true);
   const badge = fragment.querySelector(".risk-badge");
+  const vegetationStatus = classifyVegetationHeight(point.vegetationHeight);
   const style = RISK_STYLES[point.risk] ?? RISK_STYLES.BAIXO;
 
   fragment.querySelector(".point-name").textContent = point.name;
   fragment.querySelector(".point-road").textContent = `${point.vegetationIndex} | ${riskLabel(point.risk)} risco`;
   fragment.querySelector(".point-coords").textContent = `Latitude ${point.lat.toFixed(3)} | Longitude ${point.lon.toFixed(3)}`;
+  fragment.querySelector(".vegetation-height").textContent = `${formatNumber(point.vegetationHeight)} m`;
+  fragment.querySelector(".vegetation-status").textContent = vegetationStatus.classification;
+  fragment.querySelector(".vegetation-action").textContent = vegetationStatus.action;
   const tempText = Number.isFinite(point.temperature) ? `${formatNumber(point.temperature)} °C` : 'n/d';
   const humidityText = Number.isFinite(point.humidity) ? `${Math.round(point.humidity)}%` : 'n/d';
   const windText = Number.isFinite(point.windKmh) ? `${formatNumber(point.windKmh)} km/h` : 'n/d';
@@ -297,11 +326,19 @@ function renderCard(point) {
   badge.style.color = style.color;
   badge.style.border = `1px solid ${style.border}`;
 
+  const statusBadge = fragment.querySelector(".vegetation-status");
+  statusBadge.classList.add(`vegetation-${vegetationStatus.classification.toLowerCase()}`);
+  statusBadge.textContent = vegetationStatus.classification;
+  statusBadge.style.background = vegetationStatus.style.background;
+  statusBadge.style.color = vegetationStatus.style.color;
+  statusBadge.style.border = `1px solid ${vegetationStatus.style.border}`;
+
   return fragment;
 }
 
 function createMarker(point) {
   const style = RISK_STYLES[point.risk] ?? RISK_STYLES.BAIXO;
+  const vegetationStatus = classifyVegetationHeight(point.vegetationHeight);
   const marker = L.circleMarker([point.lat, point.lon], {
     radius: 8,
     color: style.color,
@@ -312,6 +349,9 @@ function createMarker(point) {
 
   marker.bindPopup(`
     <strong>${point.name}</strong><br />
+    Altura da vegetação: ${formatNumber(point.vegetationHeight)} m<br />
+    Classificação: ${vegetationStatus.classification}<br />
+    Ação: ${vegetationStatus.action}<br />
     ${point.vegetationIndex} | ${riskLabel(point.risk)} risco<br />
     ${Number.isFinite(point.temperature) ? formatNumber(point.temperature) + ' °C' : 'n/d'} | ${Number.isFinite(point.humidity) ? Math.round(point.humidity) + '% UR' : 'n/d'}<br />
     ${Number.isFinite(point.windKmh) ? formatNumber(point.windKmh) + ' km/h' : 'n/d'} | ${Number.isFinite(point.rainMm) ? formatNumber(point.rainMm) + ' mm' : 'n/d'}
@@ -391,10 +431,10 @@ function renderDashboard(data) {
   elements.pointList.innerHTML = "";
   clearMarkers();
 
-  for (const point of data.points) {
+  data.points.forEach((point) => {
     elements.pointList.appendChild(renderCard(point));
     appState.markers.push(createMarker(point));
-  }
+  });
 
   fitMap(data.points);
 }

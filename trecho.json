@@ -11,6 +11,7 @@
       "umidade": 40,
       "vento_kmh": 18,
       "chuva_mm": 0,
+      "altura_vegetacao": 0.5,
       "indice_vegetacao": "SECA",
       "risco": "MÉDIO"
     },
@@ -23,6 +24,7 @@
       "umidade": 65,
       "vento_kmh": 12,
       "chuva_mm": 3,
+      "altura_vegetacao": 1.2,
       "indice_vegetacao": "NORMAL",
       "risco": "BAIXO"
     },
@@ -35,6 +37,7 @@
       "umidade": 35,
       "vento_kmh": 25,
       "chuva_mm": 0,
+      "altura_vegetacao": 2.1,
       "indice_vegetacao": "SECA",
       "risco": "ALTO"
     },
@@ -47,6 +50,7 @@
       "umidade": 72,
       "vento_kmh": 10,
       "chuva_mm": 5,
+      "altura_vegetacao": 0.8,
       "indice_vegetacao": "ÚMIDA",
       "risco": "BAIXO"
     },
@@ -59,6 +63,7 @@
       "umidade": 30,
       "vento_kmh": 29,
       "chuva_mm": 0,
+      "altura_vegetacao": 3.8,
       "indice_vegetacao": "MUITO SECA",
       "risco": "CRÍTICO"
     },
@@ -71,6 +76,7 @@
       "umidade": 61,
       "vento_kmh": 15,
       "chuva_mm": 1,
+      "altura_vegetacao": 1.7,
       "indice_vegetacao": "NORMAL",
       "risco": "BAIXO"
     },
@@ -83,6 +89,7 @@
       "umidade": 38,
       "vento_kmh": 20,
       "chuva_mm": 0,
+      "altura_vegetacao": 2.7,
       "indice_vegetacao": "SECA",
       "risco": "ALTO"
     },
@@ -95,6 +102,7 @@
       "umidade": 75,
       "vento_kmh": 8,
       "chuva_mm": 6,
+      "altura_vegetacao": 0.9,
       "indice_vegetacao": "ÚMIDA",
       "risco": "BAIXO"
     },
@@ -107,6 +115,7 @@
       "umidade": 45,
       "vento_kmh": 17,
       "chuva_mm": 0,
+      "altura_vegetacao": 1.9,
       "indice_vegetacao": "NORMAL",
       "risco": "MÉDIO"
     },
@@ -119,6 +128,7 @@
       "umidade": 28,
       "vento_kmh": 32,
       "chuva_mm": 0,
+      "altura_vegetacao": 4.0,
       "indice_vegetacao": "MUITO SECA",
       "risco": "CRÍTICO"
     }
