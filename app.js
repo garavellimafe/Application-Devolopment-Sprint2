@@ -95,6 +95,16 @@ function classifyVegetationHeight(height) {
   return VEGETATION_HEIGHT_RANGES[3];
 }
 
+function priorityRank(point) {
+  const vegetationRank = VEGETATION_HEIGHT_RANGES.indexOf(classifyVegetationHeight(point.vegetationHeight));
+  const riskRank = RISK_WEIGHT[point.risk] ?? 0;
+  return vegetationRank * 10 + riskRank;
+}
+
+function vegetationClassName(classification) {
+  return classification.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 async function loadTrechoData() {
   try {
     const response = await fetch("./trecho.json", { cache: "no-store" });
@@ -304,8 +314,10 @@ function renderCard(point) {
   const badge = fragment.querySelector(".risk-badge");
   const vegetationStatus = classifyVegetationHeight(point.vegetationHeight);
   const style = RISK_STYLES[point.risk] ?? RISK_STYLES.BAIXO;
+  const card = fragment.querySelector(".point-card");
 
   fragment.querySelector(".point-name").textContent = point.name;
+  card.classList.add(`priority-${vegetationClassName(vegetationStatus.classification)}`);
   fragment.querySelector(".point-road").textContent = `${point.vegetationIndex} | ${riskLabel(point.risk)} risco`;
   fragment.querySelector(".point-coords").textContent = `Latitude ${point.lat.toFixed(3)} | Longitude ${point.lon.toFixed(3)}`;
   fragment.querySelector(".vegetation-height").textContent = `${formatNumber(point.vegetationHeight)} m`;
@@ -327,7 +339,7 @@ function renderCard(point) {
   badge.style.border = `1px solid ${style.border}`;
 
   const statusBadge = fragment.querySelector(".vegetation-status");
-  statusBadge.classList.add(`vegetation-${vegetationStatus.classification.toLowerCase()}`);
+  statusBadge.classList.add(`vegetation-${vegetationClassName(vegetationStatus.classification)}`);
   statusBadge.textContent = vegetationStatus.classification;
   statusBadge.style.background = vegetationStatus.style.background;
   statusBadge.style.color = vegetationStatus.style.color;
@@ -396,8 +408,12 @@ function updateStats(data) {
   }
 
   if (elements.summaryCards[2]) {
-    elements.summaryCards[2].querySelector("strong").textContent = data.road;
-    elements.summaryCards[2].querySelector("small").textContent = `Atualizado em ${formatDate(data.updatedAt)}`;
+    const priorityPoint = [...data.points].sort((left, right) => priorityRank(right) - priorityRank(left))[0];
+    const priorityStatus = priorityPoint ? classifyVegetationHeight(priorityPoint.vegetationHeight) : null;
+    elements.summaryCards[2].querySelector("strong").textContent = priorityPoint?.name ?? "Sem pontos";
+    elements.summaryCards[2].querySelector("small").textContent = priorityStatus
+      ? `${priorityStatus.classification}: ${priorityStatus.action}`
+      : "Nenhuma intervenção identificada";
   }
 
   if (elements.statCards[0]) {
@@ -431,7 +447,7 @@ function renderDashboard(data) {
   elements.pointList.innerHTML = "";
   clearMarkers();
 
-  data.points.forEach((point) => {
+  [...data.points].sort((left, right) => priorityRank(right) - priorityRank(left)).forEach((point) => {
     elements.pointList.appendChild(renderCard(point));
     appState.markers.push(createMarker(point));
   });
